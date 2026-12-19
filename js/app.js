@@ -71,7 +71,7 @@ if (typeof metroRoutes !== 'undefined') {
     }
 }
 
-$(document).ready(function () {
+document.addEventListener('DOMContentLoaded', function () {
     // Initialize Leaflet Map
     map = L.map('map', {
         zoomControl: false // Move zoom control if needed, or disable to match previous minimal look
@@ -352,12 +352,12 @@ function initMapFeatures() {
                 marker.openTooltip();
 
                 // Dim any open popups to ensure hovered tooltip visibility
-                $('.leaflet-popup').addClass('dimmed');
+                document.querySelectorAll('.leaflet-popup').forEach(function (el) { el.classList.add('dimmed'); });
 
                 var element = marker.getElement();
                 if (element && !element.classList.contains('bounce-animation')) {
                     element.classList.add('bounce-animation');
-                    $(element).one('animationend webkitAnimationEnd oAnimationEnd', function () {
+                    element.addEventListener('animationend', function () {
                         element.classList.remove('bounce-animation');
                     });
                 }
@@ -371,7 +371,7 @@ function initMapFeatures() {
                 marker.closeTooltip();
 
                 // Restore open popup opacity
-                $('.leaflet-popup').removeClass('dimmed');
+                document.querySelectorAll('.leaflet-popup').forEach(function (el) { el.classList.remove('dimmed'); });
 
                 var element = marker.getElement();
                 if (element) {
@@ -630,8 +630,12 @@ function fetchStationWiki(loc, onDone) {
         // often the network or neighbourhood article, the station article is next.
         var url = 'https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=' +
             encodeURIComponent(attempts[idx]) + '&gsrlimit=4&prop=extracts&exintro&explaintext&format=json&origin=*';
-        $.ajax({ url: url, dataType: 'json', timeout: 8000 })
-            .done(function (response) {
+        var controller = new AbortController();
+        var timer = setTimeout(function () { controller.abort(); }, 8000);
+        fetch(url, { signal: controller.signal })
+            .then(function (r) { return r.json(); })
+            .then(function (response) {
+                clearTimeout(timer);
                 var pages = response.query && response.query.pages;
                 var candidates = pages ? Object.keys(pages).map(function (k) { return pages[k]; })
                     .filter(function (p) { return p && p.extract; })
@@ -648,7 +652,7 @@ function fetchStationWiki(loc, onDone) {
                     onDone({ status: 'none' });
                 }
             })
-            .fail(function () { onDone({ status: 'error' }); });
+            .catch(function () { clearTimeout(timer); onDone({ status: 'error' }); });
     }
     attempt(0);
 }
@@ -684,7 +688,8 @@ function populateInfoWindow(marker, loc) {
         '<div class="popup-body">Loading info…</div></div>', {
             // A map click (including clicks bubbling from popup buttons) must not
             // dismiss the popup mid-request. Close via the X, Esc, or another station.
-            closeOnClick: false
+            closeOnClick: false,
+            autoPanPaddingTopLeft: L.point(70, 70)
         }).openPopup();
     wirePopupActions(marker, loc);
     updateStationUrl(loc);
@@ -1007,12 +1012,12 @@ var myViewModel = function () {
                 place.marker.openTooltip();
 
                 // Dim any open popups to ensure hovered tooltip visibility
-                $('.leaflet-popup').addClass('dimmed');
+                document.querySelectorAll('.leaflet-popup').forEach(function (el) { el.classList.add('dimmed'); });
 
                 var element = place.marker.getElement();
                 if (element && !element.classList.contains('bounce-animation')) {
                     element.classList.add('bounce-animation');
-                    $(element).one('animationend webkitAnimationEnd oAnimationEnd', function () {
+                    element.addEventListener('animationend', function () {
                         element.classList.remove('bounce-animation');
                     });
                 }
@@ -1029,7 +1034,7 @@ var myViewModel = function () {
                 place.marker.closeTooltip();
 
                 // Restore open popup opacity
-                $('.leaflet-popup').removeClass('dimmed');
+                document.querySelectorAll('.leaflet-popup').forEach(function (el) { el.classList.remove('dimmed'); });
 
                 var element = place.marker.getElement();
                 if (element) {
