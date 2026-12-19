@@ -170,6 +170,7 @@ body.sidebar-open #sidebar {
 }
 
 .lang-toggle {
+    min-width: 44px;
     background: transparent;
     border: 1px solid #475569;
     color: #e2e8f0;
@@ -297,7 +298,7 @@ body.sidebar-open #sidebar {
 .route-field input {
     width: 100%;
     box-sizing: border-box;
-    height: 40px;
+    min-height: 44px;
     font-size: 16px;
     padding: 0 10px;
     border: none;

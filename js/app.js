@@ -630,8 +630,12 @@ function fetchStationWiki(loc, onDone) {
         // often the network or neighbourhood article, the station article is next.
         var url = 'https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=' +
             encodeURIComponent(attempts[idx]) + '&gsrlimit=4&prop=extracts&exintro&explaintext&format=json&origin=*';
-        $.ajax({ url: url, dataType: 'json', timeout: 8000 })
-            .done(function (response) {
+        var controller = new AbortController();
+        var timer = setTimeout(function () { controller.abort(); }, 8000);
+        fetch(url, { signal: controller.signal })
+            .then(function (r) { return r.json(); })
+            .then(function (response) {
+                clearTimeout(timer);
                 var pages = response.query && response.query.pages;
                 var candidates = pages ? Object.keys(pages).map(function (k) { return pages[k]; })
                     .filter(function (p) { return p && p.extract; })
@@ -648,7 +652,7 @@ function fetchStationWiki(loc, onDone) {
                     onDone({ status: 'none' });
                 }
             })
-            .fail(function () { onDone({ status: 'error' }); });
+            .catch(function () { clearTimeout(timer); onDone({ status: 'error' }); });
     }
     attempt(0);
 }
