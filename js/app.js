@@ -688,7 +688,8 @@ function populateInfoWindow(marker, loc) {
         '<div class="popup-body">Loading info…</div></div>', {
             // A map click (including clicks bubbling from popup buttons) must not
             // dismiss the popup mid-request. Close via the X, Esc, or another station.
-            closeOnClick: false
+            closeOnClick: false,
+            autoPanPaddingTopLeft: L.point(70, 70)
         }).openPopup();
     wirePopupActions(marker, loc);
     updateStationUrl(loc);

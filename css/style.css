@@ -685,6 +685,9 @@ li {
     flex: none;
 }
 
+/* Popups sit above the floating menu button so edge popups are never covered */
+#map .leaflet-popup-pane { z-index: 1100; }
+
 /* Station popup content */
 .station-popup strong {
     font-size: 14px;
@@ -782,7 +785,7 @@ li {
 }
 
 .bounce-animation {
-    animation: marker-bounce 0.8s ease-out;
+    animation: marker-bounce 0.8s cubic-bezier(0.22, 1, 0.36, 1);
     transform-origin: center;
     transform-box: fill-box;
 }
