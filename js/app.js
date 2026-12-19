@@ -71,7 +71,7 @@ if (typeof metroRoutes !== 'undefined') {
     }
 }
 
-(function () {
+document.addEventListener('DOMContentLoaded', function () {
     // Initialize Leaflet Map
     map = L.map('map', {
         zoomControl: false // Move zoom control if needed, or disable to match previous minimal look
